@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            $table->text('icon_path');
+            $table->text('icon')->nullable();
             $table->enum('job',['client','admin'])->default('client');
             $table->rememberToken();
             $table->timestamps();
