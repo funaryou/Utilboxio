@@ -8,10 +8,13 @@ class Tool extends Model
 {
     //
     protected $fillable = [
+        'owner_id',
         'name',
         'description',
         'thumbnail_path',
-        'logo_path'
+        'logo_path',
+        'url',
+        'is_public',
     ];
     public function toolkits()
     {
@@ -20,5 +23,9 @@ class Tool extends Model
     public function likedUsers()
     {
         return $this->belongsToMany(User::class, 'liketool_user');
+    }
+    public function owner()
+    {
+        return $this->belongsTo(User::class, 'owner_id');
     }
 }
