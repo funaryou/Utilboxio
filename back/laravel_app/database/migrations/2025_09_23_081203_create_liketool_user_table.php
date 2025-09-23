@@ -12,7 +12,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('liketool_user', function (Blueprint $table) {
-            $table->id();
             $table->foreignId('tool_id')->constrained('tools')->cascadeOnDelete();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->primary(['tool_id', 'user_id']);
