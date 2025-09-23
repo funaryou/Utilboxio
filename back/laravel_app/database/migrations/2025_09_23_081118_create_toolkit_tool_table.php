@@ -12,7 +12,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('toolkit_tool', function (Blueprint $table) {
-            $table->id();
             $table->foreignId('toolkit_id')->constrained('tool_kits')->cascadeOnDelete();
             $table->foreignId('tool_id')->constrained('tools')->cascadeOnDelete();
             $table->primary(['toolkit_id', 'tool_id']);
