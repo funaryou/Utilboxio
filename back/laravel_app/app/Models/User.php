@@ -21,6 +21,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'icon',
+        'job'
     ];
 
     /**
@@ -44,5 +46,20 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function toolkits()
+    {
+        return $this->hasMany(ToolKit::class);
+    }
+
+    public function likedTools()
+    {
+        return $this->belongsToMany(Tool::class);
+    }
+
+    public function followers()
+    {
+        return $this->belongsToMany(User::class, 'follow_user', 'followed_user_id', 'user_id');
     }
 }
