@@ -63,4 +63,8 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(User::class, 'follow_user', 'followed_user_id', 'user_id');
     }
+    public function ownedTools()
+    {
+        return $this->hasMany(Tool::class);
+    }
 }

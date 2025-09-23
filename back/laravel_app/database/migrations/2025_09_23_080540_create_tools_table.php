@@ -13,11 +13,13 @@ return new class extends Migration
     {
         Schema::create('tools', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('owner_id')->constrained('users')->cascadeOnDelete()->nullable();
             $table->string('name');
             $table->text('description')->nullable();
             $table->text('thumbnail_path')->nullable();
             $table->text('logo_path')->nullable();
             $table->text('url')->nullable();
+            $table->boolean('is_public')->default(false);
             $table->timestamps();
         });
     }
