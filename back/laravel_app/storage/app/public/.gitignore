@@ -1,2 +1,4 @@
 *
 !.gitignore
+!default_icons/
+!default_icons/**

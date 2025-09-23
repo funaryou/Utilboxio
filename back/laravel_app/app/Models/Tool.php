@@ -19,6 +19,6 @@ class Tool extends Model
     }
     public function likedUsers()
     {
-        return $this->belongsToMany(User::class);
+        return $this->belongsToMany(User::class, 'liketool_user');
     }
 }
