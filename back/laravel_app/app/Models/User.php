@@ -65,6 +65,6 @@ class User extends Authenticatable
     }
     public function ownedTools()
     {
-        return $this->hasMany(Tool::class);
+        return $this->hasMany(Tool::class, 'owner_id');
     }
 }

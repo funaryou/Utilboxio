@@ -30,7 +30,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('dashboard')->group(function () {
         Route::prefix('tools')->group(function () {
             Route::get('/search', [DashbordController::class, 'search']);
+            Route::post('/store', [DashbordController::class, 'storedTool']);
+            Route::post('/edit/{id}', [DashbordController::class, 'editTool']);
+            Route::delete('/delete/{id}', [DashbordController::class, 'deleteTool']);
 
+            
             Route::prefix('toolkit')->group(function () {
                 Route::get('/get', [DashbordController::class, 'toolkits']);
                 Route::get('/get/{id}', [DashbordController::class, 'toolkit']);
