@@ -14,9 +14,9 @@ return new class extends Migration
         Schema::create('tools', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->text('description');
-            $table->text('thumbnail_path');
-            $table->text('logo_path');
+            $table->text('description') ->nullable();
+            $table->text('thumbnail_path') ->nullable();
+            $table->text('logo_path') ->nullable();
             $table->timestamps();
         });
     }

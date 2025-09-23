@@ -14,6 +14,6 @@ class ToolKit extends Model
     ];
     public function tools()
     {
-        return $this->belongsToMany(Tool::class);
+        return $this->belongsToMany(Tool::class, 'toolkit_tool', 'toolkit_id', 'tool_id');
     }
 }
