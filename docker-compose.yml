@@ -1,0 +1,26 @@
+services:
+  front:
+    build: ./front
+    volumes:
+      - ./front:/workdir
+    ports:
+      - 3600:3000
+
+  back:
+    build: ./back
+    image: back
+    volumes:
+      - ./back:/workdir
+    ports:
+      - 8600:8000
+
+
+  db:
+    image: mysql:8.3
+    volumes:
+      - ./back/laravel_app/mysql_data:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: dev
+    ports:
+      - 3360:3306
