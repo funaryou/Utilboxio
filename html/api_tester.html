@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laravel API Tester</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.6; color: #333; max-width: 1200px; margin: 0 auto; padding: 20px; background-color: #f4f7f9; }
+        h1, h2, h3 { color: #2c3e50; }
+        h1 { text-align: center; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        h2 { border-left: 5px solid #3498db; padding-left: 10px; margin-top: 40px; }
+        .container { display: flex; gap: 20px; }
+        .api-list { flex: 1; }
+        .response-area { flex: 1; position: sticky; top: 20px; }
+        fieldset { border: 1px solid #bdc3c7; border-radius: 5px; padding: 15px; margin-bottom: 20px; background-color: #fff; }
+        legend { font-weight: bold; color: #3498db; padding: 0 10px; }
+        form { display: flex; flex-direction: column; gap: 10px; }
+        label { font-weight: bold; }
+        input[type="text"], input[type="email"], input[type="password"], textarea {
+            width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;
+        }
+        textarea { min-height: 80px; resize: vertical; }
+        button {
+            background-color: #3498db; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        button:hover { background-color: #2980b9; }
+        .delete-btn { background-color: #e74c3c; }
+        .delete-btn:hover { background-color: #c0392b; }
+        #response-display { background-color: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 5px; white-space: pre-wrap; word-wrap: break-word; font-family: "Courier New", Courier, monospace; max-height: 80vh; overflow-y: auto; }
+        .global-settings { background-color: #ecf0f1; padding: 15px; border-radius: 5px; margin-bottom: 20px; border: 1px solid #bdc3c7; }
+        .global-settings div { display: flex; gap: 10px; align-items: center; }
+        .global-settings input { flex-grow: 1; }
+    </style>
+</head>
+<body>
+
+    <h1>Laravel API Tester</h1>
+
+    <div class="container">
+        <div class="api-list">
+            <!-- Global Settings -->
+            <div class="global-settings">
+                <h3>Global Settings</h3>
+                <div>
+                    <label for="api-base-url">API Base URL:</label>
+                    <input type="text" id="api-base-url" value="http://localhost:8600/api">
+                </div>
+                <br>
+                <div>
+                    <label for="auth-token">Bearer Token:</label>
+                    <input type="text" id="auth-token" placeholder="Login to get a token">
+                    <button onclick="saveToken()">Save</button>
+                </div>
+            </div>
+
+            <!-- Account Routes -->
+            <fieldset>
+                <legend>Account</legend>
+                <form onsubmit="callApi('POST', '/account/sign-up', new FormData(this)); return false;">
+                    <h4>POST /account/sign-up</h4>
+                    <input type="text" name="name" placeholder="name" required>
+                    <input type="email" name="email" placeholder="email" required>
+                    <input type="password" name="password" placeholder="password" required>
+                    <button type="submit">Send</button>
+                </form>
+                <hr>
+                <form onsubmit="handleLogin(this); return false;">
+                    <h4>POST /account/login</h4>
+                    <input type="email" name="email" placeholder="email" required>
+                    <input type="password" name="password" placeholder="password" required>
+                    <button type="submit">Send</button>
+                </form>
+                <hr>
+                <form onsubmit="callApi('GET', '/token'); return false;">
+                    <h4>GET /token (Auth Required)</h4>
+                    <button type="submit">Send</button>
+                </form>
+                <hr>
+                <form onsubmit="callApi('GET', '/account/me'); return false;">
+                    <h4>GET /account/me (Auth Required)</h4>
+                    <button type="submit">Send</button>
+                </form>
+                <hr>
+                <form onsubmit="callApi('POST', '/account/update', new FormData(this)); return false;">
+                    <h4>POST /account/update (Auth Required)</h4>
+                    <input type="text" name="name" placeholder="new name">
+                    <input type="email" name="email" placeholder="new email">
+                    <button type="submit">Send</button>
+                </form>
+                <hr>
+                <form onsubmit="callApi('POST', '/account/logout'); return false;">
+                    <h4>POST /account/logout (Auth Required)</h4>
+                    <button type="submit">Send</button>
+                </form>
+            </fieldset>
+
+            <!-- Dashboard/Tools Routes -->
+            <fieldset>
+                <legend>Dashboard - Tools</legend>
+                <form onsubmit="callApi('GET', `/dashboard/tools/search?q=${this.q.value}`); return false;">
+                    <h4>GET /dashboard/tools/search</h4>
+                    <input type="text" name="q" placeholder="search query">
+                    <button type="submit">Send</button>
+                </form>
+                <hr>
+                <form onsubmit="callApi('POST', '/dashboard/tools/store', new FormData(this)); return false;">
+                    <h4>POST /dashboard/tools/store</h4>
+                    <input type="text" name="name" placeholder="Tool Name" required>
+                    <input type="text" name="url" placeholder="Tool URL" required>
+                    <textarea name="description" placeholder="Tool Description"></textarea>
+                    <button type="submit">Send</button>
+                </form>
+                <hr>
+                <form onsubmit="callApi('POST', `/dashboard/tools/edit/${this.id.value}`, new FormData(this)); return false;">
+                    <h4>POST /dashboard/tools/edit/{id}</h4>
+                    <input type="text" name="id" placeholder="Tool ID" required>
+                    <input type="text" name="name" placeholder="New Tool Name">
+                    <input type="text" name="url" placeholder="New Tool URL">
+                    <textarea name="description" placeholder="New Tool Description"></textarea>
+                    <button type="submit">Send</button>
+                </form>
+                <hr>
+                <form onsubmit="callApi('DELETE', `/dashboard/tools/delete/${this.id.value}`); return false;">
+                    <h4>DELETE /dashboard/tools/delete/{id}</h4>
+                    <input type="text" name="id" placeholder="Tool ID" required>
+                    <button type="submit" class="delete-btn">Send</button>
+                </form>
+            </fieldset>
+
+            <!-- Dashboard/Toolkit Routes -->
+            <fieldset>
+                <legend>Dashboard - Toolkits</legend>
+                <form onsubmit="callApi('GET', '/dashboard/tools/toolkit/get'); return false;">
+                    <h4>GET /dashboard/tools/toolkit/get</h4>
+                    <button type="submit">Send</button>
+                </form>
+                <hr>
+                <form onsubmit="callApi('GET', `/dashboard/tools/toolkit/get/${this.id.value}`); return false;">
+                    <h4>GET /dashboard/tools/toolkit/get/{id}</h4>
+                    <input type="text" name="id" placeholder="Toolkit ID" required>
+                    <button type="submit">Send</button>
+                </form>
+                <hr>
+                <form onsubmit="callApi('POST', '/dashboard/tools/toolkit/create', new FormData(this)); return false;">
+                    <h4>POST /dashboard/tools/toolkit/create</h4>
+                    <input type="text" name="name" placeholder="Toolkit Name" required>
+                    <textarea name="description" placeholder="Toolkit Description"></textarea>
+                    <button type="submit">Send</button>
+                </form>
+                <hr>
+                <form onsubmit="callApi('POST', `/dashboard/tools/toolkit/addtool/${this.id.value}`, new FormData(this)); return false;">
+                    <h4>POST /dashboard/tools/toolkit/addtool/{id}</h4>
+                    <input type="text" name="id" placeholder="Toolkit ID" required>
+                    <input type="text" name="tool_id" placeholder="Tool ID to add" required>
+                    <button type="submit">Send</button>
+                </form>
+                <hr>
+                <form onsubmit="callApi('POST', `/dashboard/tools/toolkit/update/${this.id.value}`, new FormData(this)); return false;">
+                    <h4>POST /dashboard/tools/toolkit/update/{id}</h4>
+                    <input type="text" name="id" placeholder="Toolkit ID" required>
+                    <input type="text" name="name" placeholder="New Toolkit Name">
+                    <textarea name="description" placeholder="New Toolkit Description"></textarea>
+                    <button type="submit">Send</button>
+                </form>
+                <hr>
+                <form onsubmit="callApi('DELETE', `/dashboard/tools/toolkit/delete/${this.id.value}`); return false;">
+                    <h4>DELETE /dashboard/tools/toolkit/delete/{id}</h4>
+                    <input type="text" name="id" placeholder="Toolkit ID" required>
+                    <button type="submit" class="delete-btn">Send</button>
+                </form>
+            </fieldset>
+        </div>
+
+        <div class="response-area">
+            <h2>Response</h2>
+            <pre id="response-display">Click "Send" on any request to see the response here.</pre>
+        </div>
+    </div>
+
+    <script>
+        const apiBaseUrlInput = document.getElementById('api-base-url');
+        const authTokenInput = document.getElementById('auth-token');
+        const responseDisplay = document.getElementById('response-display');
+
+        // Load token from localStorage on page load
+        window.onload = () => {
+            const savedToken = localStorage.getItem('api_auth_token');
+            if (savedToken) {
+                authTokenInput.value = savedToken;
+            }
+        };
+
+        function saveToken() {
+            localStorage.setItem('api_auth_token', authTokenInput.value);
+            alert('Token saved!');
+        }
+
+        async function handleLogin(form) {
+            const formData = new FormData(form);
+            const response = await callApi('POST', '/account/login', formData, true);
+
+            if (response && response.body && response.body.token) {
+                authTokenInput.value = response.body.token;
+                saveToken();
+            }
+        }
+
+        async function callApi(method, path, formData = null, displayResult = true) {
+            const baseUrl = apiBaseUrlInput.value;
+            const token = authTokenInput.value;
+            const url = baseUrl + path;
+
+            const headers = {
+                'Accept': 'application/json',
+            };
+
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+
+            const options = {
+                method: method,
+                headers: headers,
+            };
+
+            if (formData) {
+                // For GET requests, we've already built the query string in the URL
+                if (method.toUpperCase() !== 'GET') {
+                    // We're not sending files, so JSON is fine.
+                    // If you need to send files, you'd use the FormData object directly
+                    // and remove the 'Content-Type' header to let the browser set it.
+                    const object = {};
+                    formData.forEach((value, key) => object[key] = value);
+                    options.body = JSON.stringify(object);
+                    headers['Content-Type'] = 'application/json';
+                }
+            }
+
+            if (displayResult) {
+                responseDisplay.textContent = `Sending ${method} request to ${url}...\n\n`;
+            }
+
+            let responseData = {};
+
+            try {
+                const response = await fetch(url, options);
+
+                const responseBody = await response.text();
+                let formattedBody;
+                try {
+                    // Try to parse as JSON and pretty-print
+                    const jsonBody = JSON.parse(responseBody);
+                    formattedBody = JSON.stringify(jsonBody, null, 2);
+                    responseData.body = jsonBody;
+                } catch (e) {
+                    // If not JSON, just show the raw text
+                    formattedBody = responseBody;
+                    responseData.body = responseBody;
+                }
+
+                const responseHeaders = {};
+                response.headers.forEach((value, key) => {
+                    responseHeaders[key] = value;
+                });
+
+                responseData.status = response.status;
+                responseData.statusText = response.statusText;
+                responseData.headers = responseHeaders;
+
+                if (displayResult) {
+                    const output = `
+Status: ${response.status} ${response.statusText}
+--------------------
+Headers:
+${JSON.stringify(responseHeaders, null, 2)}
+--------------------
+Body:
+${formattedBody}
+                    `;
+                    responseDisplay.textContent = output.trim();
+                }
+
+            } catch (error) {
+                if (displayResult) {
+                    responseDisplay.textContent = `
+Error: ${error.message}
+
+Could not connect to the API.
+Please ensure:
+1. Your Laravel app is running.
+2. The API Base URL is correct.
+3. CORS is configured correctly in your Laravel app (e.g., in config/cors.php).
+                    `;
+                }
+                responseData.error = error.message;
+            }
+
+            return responseData;
+        }
+
+    </script>
+
+</body>
+</html>
